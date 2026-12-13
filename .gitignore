@@ -1,0 +1,28 @@
+# Java / Maven
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+.mvn/timing.properties
+hs_err_pid*
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# Local config & secrets
+.env
+.env.local
+application-secret.yml
+mise.local.toml
+
+# OS
+Thumbs.db
+.DS_Store
