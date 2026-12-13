@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: backend
+  profiles:
+    default: local
+  datasource:
+    url: jdbc:mysql://localhost:3306/relay?useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=UTC
+    username: relay
+    password: relaypw
+    hikari:
+      pool-name: relay-pool
+      maximum-pool-size: 10
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+relay:
+  click:
+    secret: ${RELAY_CLICK_SECRET:dev-only-secret-change-me-at-least-32-bytes}
+    dedupe-window: PT30M
+
+logging:
+  level:
+    org.springframework.jdbc.core: DEBUG
