@@ -1,0 +1,4 @@
+spring:
+  flyway:
+    # Dev seed data lives outside db/migration so it can never run in production.
+    locations: classpath:db/migration,classpath:db/dev
