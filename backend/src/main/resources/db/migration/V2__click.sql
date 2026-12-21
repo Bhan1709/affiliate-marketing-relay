@@ -1,6 +1,6 @@
 CREATE TABLE click (
   id                BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  click_id          CHAR(38)     NOT NULL,          -- ulid + '.' + hmac
+  click_id          CHAR(33)     NOT NULL,          -- ulid + '.' + hmac
   program_id        BIGINT UNSIGNED NOT NULL,
   partner_id        BIGINT UNSIGNED NOT NULL,
   tracking_link_id  BIGINT UNSIGNED NOT NULL,
@@ -28,7 +28,7 @@ CREATE TABLE click (
 CREATE TABLE pageload (
   id           BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   program_id   BIGINT UNSIGNED NOT NULL,
-  click_id     CHAR(38)   NULL,
+  click_id     CHAR(33)   NULL,
   visitor_key  CHAR(64)   NOT NULL,
   url          VARCHAR(2048) NOT NULL,
   referer      VARCHAR(1024) NULL,
