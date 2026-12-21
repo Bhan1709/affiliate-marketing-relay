@@ -1,18 +1,16 @@
 package com.relay.click;
 
 import com.github.f4b6a3.ulid.UlidCreator;
+import com.relay.shared.Hashing;
+
 import org.springframework.stereotype.Service;
 
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
-import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.util.Base64;
 
 @Service
 public class ClickIdService {
-    private static final String ALGORITHM = "HmacSHA256";
     private static final int ULID_LENGTH = 26;
     private static final int SIGNATURE_LENGTH = 6;
 
@@ -23,15 +21,9 @@ public class ClickIdService {
     }
 
     private String sign(String ulid) {
-        try {
-            Mac mac = Mac.getInstance(ALGORITHM);
-            mac.init(new SecretKeySpec(secret, ALGORITHM));
-            byte[] hash = mac.doFinal(ulid.getBytes(StandardCharsets.UTF_8));
-            String encoded = Base64.getUrlEncoder().withoutPadding().encodeToString(hash);
-            return encoded.substring(0, SIGNATURE_LENGTH);
-        } catch (GeneralSecurityException e) {
-            throw new IllegalStateException("HMAC-SHA256 is not available", e);
-        }
+        byte[] hash = Hashing.hmacSha256(secret, ulid);
+        String encoded = Base64.getUrlEncoder().withoutPadding().encodeToString(hash);
+        return encoded.substring(0, SIGNATURE_LENGTH);
     }
 
     /** Makes a new click ID: a sortable ULID, a dot, and a signature. */
