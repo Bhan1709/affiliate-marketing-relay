@@ -17,11 +17,12 @@ public class VisitorKey {
 
     /**
      * A stable, non-reversible fingerprint of a visitor.
-     * A cookie value is preferred; otherwise the address and browser are used.
+     * A profile ID from our {@code relay_pid} cookie is preferred; otherwise
+     * the address and browser are used.
      */
-    public String from(String customProfileId, String ipAddress, String userAgent) {
-        if (notBlank(customProfileId)) {
-            return hash("cookie|" + customProfileId);
+    public String from(String profileId, String ipAddress, String userAgent) {
+        if (notBlank(profileId)) {
+            return hash("cookie|" + profileId);
         }
         if (notBlank(ipAddress) || notBlank(userAgent)) {
             return hash("request|" + orEmpty(ipAddress) + "|" + orEmpty(userAgent));
