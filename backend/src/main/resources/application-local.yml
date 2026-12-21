@@ -2,3 +2,8 @@ spring:
   flyway:
     # Dev seed data lives outside db/migration so it can never run in production.
     locations: classpath:db/migration,classpath:db/dev
+
+logging:
+  level:
+    # Brackets keep the dots as part of one logger name.
+    "[org.springframework.jdbc.core]": DEBUG

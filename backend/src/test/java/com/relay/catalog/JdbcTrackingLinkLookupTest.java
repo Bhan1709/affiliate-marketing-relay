@@ -16,10 +16,16 @@ import org.testcontainers.mysql.MySQLContainer;
 public class JdbcTrackingLinkLookupTest {
     @Container
     @ServiceConnection
-    static final MySQLContainer MYSQL = new MySQLContainer("mysql:8.4")
-            .withDatabaseName("relay")
-            .withUsername("relay")
-            .withPassword("relaypw");
+    static final MySQLContainer MYSQL = newMysql();
+
+    // Defined separately to prevent the leaked closeable warning from the @Container field.
+    private static MySQLContainer newMysql() {
+        MySQLContainer container = new MySQLContainer("mysql:8.4");
+        container.withDatabaseName("relay");
+        container.withUsername("relay");
+        container.withPassword("relaypw");
+        return container;
+    }
 
     @Autowired
     private TrackingLinkLookup lookup;

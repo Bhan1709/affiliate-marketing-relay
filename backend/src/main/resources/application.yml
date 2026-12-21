@@ -30,7 +30,3 @@ relay:
   click:
     secret: ${RELAY_CLICK_SECRET:dev-only-secret-change-me-at-least-32-bytes}
     dedupe-window: PT30M
-
-logging:
-  level:
-    org.springframework.jdbc.core: DEBUG
