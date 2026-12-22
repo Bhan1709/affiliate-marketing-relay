@@ -5,27 +5,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.mysql.MySQLContainer;
+
+import com.relay.MySqlTest;
 
 @SpringBootTest(properties =  "logging.level.org.springframework.jdbc.core=INFO")
-@Testcontainers
-public class JdbcTrackingLinkLookupTest {
-    @Container
-    @ServiceConnection
-    static final MySQLContainer MYSQL = newMysql();
-
-    // Defined separately to prevent the leaked closeable warning from the @Container field.
-    private static MySQLContainer newMysql() {
-        MySQLContainer container = new MySQLContainer("mysql:8.4");
-        container.withDatabaseName("relay");
-        container.withUsername("relay");
-        container.withPassword("relaypw");
-        return container;
-    }
+public class JdbcTrackingLinkLookupTest extends MySqlTest {
 
     @Autowired
     private TrackingLinkLookup lookup;
