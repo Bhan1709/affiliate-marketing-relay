@@ -10,6 +10,10 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public class ClickRepository {
+
+    private static final int MAX_REFERER = 1024;
+    private static final int MAX_USER_AGENT = 512;
+
     private static final String INSERT = """
             INSERT INTO click
               (click_id, program_id, partner_id, tracking_link_id, visitor_key,
@@ -64,6 +68,8 @@ public class ClickRepository {
                 .param("userAgent", click.userAgent())
                 .param("dedupeBucket", click.dedupeBucket())
                 .param("occurredAt", LocalDateTime.ofInstant(click.occurredAt(), ZoneOffset.UTC))
+                .param("referer", truncate(click.referer(), MAX_REFERER))
+                .param("userAgent", truncate(click.userAgent(), MAX_USER_AGENT))
                 .update();
     }
 
@@ -75,5 +81,9 @@ public class ClickRepository {
                 .param("dedupeBucket", click.dedupeBucket())
                 .query(String.class)
                 .optional();
+    }
+
+    private static String truncate(String value, int max) {
+        return value == null || value.length() <= max ? value : value.substring(0, max);
     }
 }
