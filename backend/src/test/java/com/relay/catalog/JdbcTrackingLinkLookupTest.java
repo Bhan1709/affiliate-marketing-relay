@@ -13,7 +13,7 @@ import com.relay.MySqlTest;
 public class JdbcTrackingLinkLookupTest extends MySqlTest {
 
     @Autowired
-    private TrackingLinkLookup lookup;
+    private JdbcTrackingLinkLookup lookup;
 
     @Autowired
     private JdbcClient jdbc;
