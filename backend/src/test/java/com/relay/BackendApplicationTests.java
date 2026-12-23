@@ -1,10 +1,10 @@
-package com.relay.backend;
+package com.relay;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class BackendApplicationTests {
+class BackendApplicationTests extends MySqlTest {
 
 	@Test
 	void contextLoads() {
