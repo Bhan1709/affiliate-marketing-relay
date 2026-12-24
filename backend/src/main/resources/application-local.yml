@@ -2,6 +2,9 @@ spring:
   flyway:
     # Dev seed data lives outside db/migration so it can never run in production.
     locations: classpath:db/migration,classpath:db/dev
+    # The seed is numbered V900 and was applied before V3 existed. Locally it is
+    # safe to apply new migrations below it; production has no V900 and stays ordered.
+    out-of-order: true
 
 logging:
   level:
