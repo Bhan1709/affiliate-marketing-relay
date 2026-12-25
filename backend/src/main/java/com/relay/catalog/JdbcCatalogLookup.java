@@ -29,4 +29,12 @@ public class JdbcCatalogLookup implements CatalogLookup{
                 .query(Long.class)
                 .optional();
     }
+
+    @Override
+    public boolean isRegisteredSiteDomain(String domain) {
+        return jdbc.sql("SELECT COUNT(*) FROM program WHERE site_domain = :domain")
+                .param("domain", domain)
+                .query(Long.class)
+                .single() > 0;
+    }
 }

@@ -10,3 +10,10 @@ logging:
   level:
     # Brackets keep the dots as part of one logger name.
     "[org.springframework.jdbc.core]": DEBUG
+
+relay:
+  tag:
+    # The demo shop runs on a different localhost port during development only.
+    local-origins:
+      - http://localhost:4173
+      - http://127.0.0.1:4173
