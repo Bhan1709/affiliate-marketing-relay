@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acme Outdoors — demo shop</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script>
+    (function (w, d, s, u) {
+      if (w.relay && w.relay.v) return;
+      var q = function () { (w.relay.q = w.relay.q || []).push(arguments); };
+      q.v = 1; w.relay = q;
+      var e = d.createElement(s); e.async = 1; e.src = u;
+      e.setAttribute('data-program', 'acme');
+      e.setAttribute('data-event-type', 'Online Sale');
+      d.head.appendChild(e);
+    })(window, document, 'script', 'http://localhost:8080/tag.js');
+    try {
+      if (localStorage.getItem('acme_demo_consent') === 'analytics') {
+        window.relay('setConsent', { analytics: true });
+      }
+    } catch (ignored) {}
+  </script>
+</head>
+<body>
+  <div id="consent" class="consent" hidden>
+    <p>Acme Outdoors uses analytics cookies to attribute referrals. Nothing is stored or sent until you accept.</p>
+    <div class="consent-actions">
+      <button id="accept-analytics" class="primary" type="button">Accept analytics</button>
+      <button id="decline-analytics" class="link" type="button">Decline</button>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <a href="/" data-link class="brand">ACME <span>Outdoors</span></a>
+    <span class="demo-badge">demo shop</span>
+  </header>
+
+  <main id="app" class="page"></main>
+
+  <footer class="site-footer">
+    <span>Demo shop for Relay. Not a real store.</span>
+    <span class="debug">Relay click ID: <code id="click-id">waiting for tag…</code></span>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

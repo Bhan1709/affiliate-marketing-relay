@@ -48,7 +48,7 @@ public class ClickControllerTest extends MySqlTest {
         String location = redirectOf(get("/c/demoAcme0001"));
 
         assertThat(location)
-                .matches("https://example\\.com/jackets/alpine\\?relaycid=" + CLICK_ID);
+                .matches("http://localhost:4173/jackets/alpine\\?relaycid=" + CLICK_ID);
     }
 
     @Test

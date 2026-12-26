@@ -25,7 +25,7 @@ public class JdbcTrackingLinkLookupTest extends MySqlTest {
         assertThat(link.programId()).isEqualTo(1);
         assertThat(link.partnerId()).isEqualTo(1);
         assertThat(link.eventTypeId()).isEqualTo(1);
-        assertThat(link.destinationUrl()).isEqualTo("https://example.com/jackets/alpine");
+         assertThat(link.destinationUrl()).isEqualTo("http://localhost:4173/jackets/alpine");
         assertThat(link.campaign()).isEqualTo("spring-launch");
     }
 
