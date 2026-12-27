@@ -41,6 +41,35 @@
     render();
   }
 
+  async function refundSale() {
+    if (!order || order.reversed || order.refunding) return;
+    order.refunding = true;
+    order.refundMessage = 'Sending the refund…';
+    render();
+    try {
+      const response = await fetch('http://localhost:8080/api/v1/conversions/reverse', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          program: 'acme',
+          eventType: 'Online Sale',
+          orderRef: order.id
+        })
+      });
+      order.refunding = false;
+      if (response.status === 204) {
+        order.reversed = true;
+        order.refundMessage = 'Refund sent. Relay reversed the commission in the ledger.';
+      } else {
+        order.refundMessage = 'Refund failed with HTTP ' + response.status + '.';
+      }
+    } catch (ignored) {
+      order.refunding = false;
+      order.refundMessage = 'Could not reach Relay on port 8080.';
+    }
+    render();
+  }
+
   function renderProduct() {
     app.innerHTML = `
       <section class="card product">
@@ -91,6 +120,8 @@
         <p>Order <strong id="order-id"></strong> was reported to Relay.</p>
         <p id="replay-status" class="hint"></p>
         <button class="primary" type="button" data-action="resend-sale">Send the same sale again</button>
+        <button class="link" type="button" data-action="refund-order" ${order.reversed ? 'disabled' : ''}>${order.reversed ? 'Refund sent' : 'Refund this order'}</button>
+        <p id="refund-status" class="hint"></p>
         <button class="link" type="button" data-action="new-order">Start a new order</button>
       </section>`;
     document.getElementById('order-id').textContent = order.id;
@@ -100,6 +131,9 @@
     } else {
       status.textContent = 'Same sale sent again (' + order.reports
         + ' reports). Relay should reply 200 OK and keep the first conversion.';
+    }
+    if (order.refundMessage) {
+      document.getElementById('refund-status').textContent = order.refundMessage;
     }
   }
 
@@ -141,11 +175,16 @@
         id: newOrderId(),
         amount: PRODUCT.price,
         items: [{ sku: PRODUCT.sku, quantity: 1, price: PRODUCT.price }],
-        reports: 0
+        reports: 0,
+        reversed: false,
+        refunding: false,
+        refundMessage: ''
       };
       reportSale();
     } else if (action === 'resend-sale') {
       reportSale();
+    } else if (action === 'refund-order') {
+      void refundSale();
     } else if (action === 'new-order') {
       order = null;
       navigate('/jackets/alpine');
