@@ -1,0 +1,113 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Read-only token: no workflow here writes to the repository.
+permissions:
+  contents: read
+
+# This repository uses the SHA-256 git object format. actions/checkout runs a
+# plain `git init`, which defaults to SHA-1 unless the format is set here;
+# fetching a SHA-256 remote into a SHA-1 repo fails with a hash mismatch.
+env:
+  GIT_DEFAULT_HASH: sha256
+
+# A new push to the same branch or pull request cancels the older run.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (tests + package)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      # Maven's generate-resources phase runs tag/build.mjs, which bundles the
+      # tag into the backend's static resources. That needs Node and the tag
+      # dev dependencies (esbuild), so they are installed in this job too.
+      - name: Set up Node 26 for the tag build
+        uses: actions/setup-node@v5
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: tag/package-lock.json
+
+      - name: Install tag build dependencies
+        working-directory: tag
+        run: npm ci
+
+      # The integration tests use Testcontainers, which starts its own MySQL
+      # container on the runner's preinstalled Docker daemon. No service block
+      # or database secrets are needed.
+      - name: Run backend tests and package
+        working-directory: backend
+        run: ./mvnw -B verify
+
+  tag:
+    name: Tag (tests + bundle budget)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up Node 26
+        uses: actions/setup-node@v5
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: tag/package-lock.json
+
+      - name: Install dependencies
+        working-directory: tag
+        run: npm ci
+
+      - name: Run tag tests
+        working-directory: tag
+        run: npm test
+
+      # Writes the bundle to backend/target (created on demand) and fails if
+      # the gzipped size exceeds the 10 KiB budget.
+      - name: Build the tag and enforce the size budget
+        working-directory: tag
+        run: npm run build
+
+  console:
+    name: Console (tests + build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up Node 26
+        uses: actions/setup-node@v5
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: console/package-lock.json
+
+      - name: Install dependencies
+        working-directory: console
+        run: npm ci
+
+      - name: Run console tests
+        working-directory: console
+        run: npm test
+
+      - name: Type-check and build the console
+        working-directory: console
+        run: npm run build
