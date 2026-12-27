@@ -238,6 +238,7 @@ describe('relay tag conversions', () => {
       amount: 180.5,
       currency: 'USD',
       clickId: CLICK_ID,
+      visitorId: env.window.localStorage.getItem('relay_pid'),
       occurredAt: '2026-01-01T12:00:00.000Z',
       items: [
         { sku: 'JACKET-ALPINE', quantity: 1, price: 180.5 },
@@ -275,7 +276,8 @@ describe('relay tag conversions', () => {
       orderRef: 'LEAD-7',
       amount: 0,
       currency: 'GBP',
-      clickId: CLICK_ID
+      clickId: CLICK_ID,
+      visitorId: env.window.localStorage.getItem('relay_pid')
     });
   });
 
