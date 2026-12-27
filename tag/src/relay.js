@@ -177,6 +177,7 @@
       amount: Number.isFinite(amount) ? amount : 0,
       currency: String(opts.currency || config.currency).toUpperCase(),
       clickId: currentClickId(),
+      visitorId: currentProfileId(),
       occurredAt: opts.occurredAt || new Date().toISOString()
     };
     if (Array.isArray(opts.items) && opts.items.length > 0) {

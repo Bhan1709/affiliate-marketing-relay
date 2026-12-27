@@ -24,6 +24,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 import com.relay.MySqlTest;
+import com.relay.click.VisitorKey;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -48,12 +49,17 @@ public class ConversionControllerTest extends MySqlTest {
     @Autowired
     private JdbcClient jdbc;
 
+    @Autowired
+    private VisitorKey visitorKeys;
+
     @MockitoBean
     private Clock clock;
 
     @BeforeEach
     void reset() {
         given(clock.instant()).willReturn(WHEN);
+        jdbc.sql("DELETE FROM action_ledger").update();
+        jdbc.sql("DELETE FROM attribution").update();
         jdbc.sql("DELETE FROM outbox_event").update();
         jdbc.sql("DELETE FROM conversion_item").update();
         jdbc.sql("DELETE FROM conversion").update();
@@ -171,6 +177,23 @@ public class ConversionControllerTest extends MySqlTest {
 
         assertThat(jdbc.sql("SELECT click_id FROM conversion").query(String.class).single())
                 .isEqualTo("01J8ZK3M4N5P6Q7R8S9T0V1W2Z.zzzzzz");
+    }
+
+    @Test
+    void storesAHashedVisitorKeyButNeverTheRawVisitorId() throws Exception {
+        String withVisitor = SALE.replace(
+                "\"currency\": \"USD\",",
+                "\"currency\": \"USD\", \"visitorId\": \"profile-from-the-shop\",");
+        report(withVisitor).andExpect(status().isAccepted());
+
+        String stored = jdbc.sql("SELECT visitor_key FROM conversion")
+                .query(String.class)
+                .single();
+
+        assertThat(stored)
+                .isEqualTo(visitorKeys.from("profile-from-the-shop", null, null))
+                .hasSize(64)
+                .doesNotContain("profile-from-the-shop");
     }
 
     @Test

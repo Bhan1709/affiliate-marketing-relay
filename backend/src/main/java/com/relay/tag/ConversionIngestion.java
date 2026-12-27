@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import com.relay.catalog.CatalogLookup;
+import com.relay.click.VisitorKey;
 import com.relay.shared.InvalidRequestException;
 
 @Service
@@ -19,13 +20,16 @@ public class ConversionIngestion {
     
     private final CatalogLookup catalog;
     private final ConversionRepository conversions;
+    private final VisitorKey visitorKeys;
     private final TransactionTemplate transactions;
     private final Clock clock;
 
     public ConversionIngestion(CatalogLookup catalog, ConversionRepository conversions,
-                               TransactionTemplate transactions, Clock clock) {
+                               VisitorKey visitorKeys, TransactionTemplate transactions,
+                               Clock clock) {
         this.catalog = catalog;
         this.conversions = conversions;
+        this.visitorKeys = visitorKeys;
         this.transactions = transactions;
         this.clock = clock;
     }
@@ -42,12 +46,15 @@ public class ConversionIngestion {
         Instant occurredAt = request.occurredAt() != null ? request.occurredAt() : clock.instant();
         LocalDateTime occurredAtUtc = LocalDateTime.ofInstant(occurredAt, ZoneOffset.UTC);
         List<ConversionRequest.Item> items = request.items() == null ? List.of() : request.items();
+        String visitorKey = request.visitorId() == null || request.visitorId().isBlank()
+                ? null
+                : visitorKeys.from(request.visitorId(), null, null);
 
         try {
             Long id = transactions.execute(status -> {
                 long conversionId = conversions.insertConversion(
                         programId, eventTypeId, request.orderRef(), request.amount(),
-                        request.currency(), request.clickId(), occurredAtUtc);
+                        request.currency(), request.clickId(), visitorKey, occurredAtUtc);
                 for (ConversionRequest.Item item : items) {
                     conversions.insertItem(conversionId, item);
                 }

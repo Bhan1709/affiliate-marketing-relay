@@ -33,3 +33,7 @@ relay:
   catalog:
     link-cache-ttl: PT60S
     link-cache-max-size: 10000
+  attribution:
+    worker:
+      enabled: true
+      interval-ms: 500

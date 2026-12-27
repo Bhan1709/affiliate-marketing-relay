@@ -13,9 +13,11 @@ import org.springframework.stereotype.Repository;
 public class ConversionRepository {
     private static final String INSERT_CONVERSION = """
             INSERT INTO conversion
-              (program_id, event_type_id, order_ref, amount, currency, click_id, source, occurred_at)
+              (program_id, event_type_id, order_ref, amount, currency, click_id,
+               visitor_key, source, occurred_at)
             VALUES
-              (:programId, :eventTypeId, :orderRef, :amount, :currency, :clickId, 'TAG', :occurredAt)
+              (:programId, :eventTypeId, :orderRef, :amount, :currency, :clickId,
+               :visitorKey, 'TAG', :occurredAt)
             """;
 
     private static final String INSERT_ITEM = """
@@ -44,7 +46,7 @@ public class ConversionRepository {
 
     public long insertConversion(long programId, long eventTypeId, String orderRef,
                                  BigDecimal amount, String currency, String clickId,
-                                 LocalDateTime occurredAtUtc) {
+                                 String visitorKey, LocalDateTime occurredAtUtc) {
         KeyHolder key = new GeneratedKeyHolder();
         jdbc.sql(INSERT_CONVERSION)
                 .param("programId", programId)
@@ -53,6 +55,7 @@ public class ConversionRepository {
                 .param("amount", amount)
                 .param("currency", currency)
                 .param("clickId", clickId)
+                .param("visitorKey", visitorKey)
                 .param("occurredAt", occurredAtUtc)
                 .update(key);
         return key.getKey().longValue();
