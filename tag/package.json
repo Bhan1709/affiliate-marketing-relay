@@ -8,6 +8,7 @@
         "test:watch": "vitest"
     },
     "devDependencies": {
+        "@types/node": "^26.6.12",
         "esbuild": "^0.28.2",
         "jsdom": "^31.3.0",
         "vitest": "^5.1.2"
