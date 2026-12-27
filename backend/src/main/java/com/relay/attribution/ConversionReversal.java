@@ -3,9 +3,14 @@ package com.relay.attribution;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
+
+import com.relay.reporting.LiveEvent;
+import com.relay.reporting.LiveEvents;
 
 /** Reverses a sale's commission without changing or deleting old ledger rows. */
 @Service
@@ -14,12 +19,14 @@ public class ConversionReversal {
     private final AttributionRepository repository;
     private final TransactionTemplate transactions;
     private final Clock clock;
+    private final LiveEvents liveEvents;
 
     public ConversionReversal(AttributionRepository repository, TransactionTemplate transactions,
-                              Clock clock) {
+                              Clock clock, LiveEvents liveEvents) {
         this.repository = repository;
         this.transactions = transactions;
         this.clock = clock;
+        this.liveEvents = liveEvents;
     }
 
     /**
@@ -50,6 +57,12 @@ public class ConversionReversal {
                         conversion, money, money.commissionAmount().negate(), nowUtc);
             }
             repository.markReversed(conversionId);
+            Map<String, Object> data = new LinkedHashMap<>();
+            data.put("conversionId", conversion.id());
+            data.put("orderRef", conversion.orderRef());
+            data.put("previousStatus", conversion.status());
+            liveEvents.publishAfterCommit(new LiveEvent(
+                    "CONVERSION_REVERSED", clock.instant(), conversion.programId(), data));
             return true;
         });
         return Boolean.TRUE.equals(changed);

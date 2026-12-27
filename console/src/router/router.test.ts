@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { createMemoryHistory } from 'vue-router';
-import { SESSION_STORAGE_KEY } from '../stores/auth';
+import { adminUser, seedSession } from '../test/helpers';
 import { createAppRouter, safeRedirect } from './index';
 
 beforeEach(() => {
@@ -13,32 +13,39 @@ describe('router auth guard', () => {
   it('sends an unauthenticated visitor to login and remembers the target', async () => {
     const router = createAppRouter(createMemoryHistory());
 
-    await router.push('/dashboard');
+    await router.push('/conversions?status=ATTRIBUTED');
 
     expect(router.currentRoute.value.name).toBe('login');
-    expect(router.currentRoute.value.query.redirect).toBe('/dashboard');
+    expect(router.currentRoute.value.query.redirect).toBe('/conversions?status=ATTRIBUTED');
   });
 
-  it('lets a signed-in user reach the dashboard and keeps them away from login', async () => {
-    localStorage.setItem(
-      SESSION_STORAGE_KEY,
-      JSON.stringify({ token: 'saved-token', email: 'operator@acme.test' })
-    );
+  it('lets a signed-in user reach every console screen and keeps them away from login', async () => {
+    seedSession(adminUser);
     setActivePinia(createPinia());
     const router = createAppRouter(createMemoryHistory());
 
-    await router.push('/dashboard');
-    expect(router.currentRoute.value.name).toBe('dashboard');
+    const targets = [
+      ['/dashboard', 'dashboard'],
+      ['/conversions', 'conversions'],
+      ['/conversions/42', 'conversion-detail'],
+      ['/live', 'live'],
+      ['/links', 'links'],
+      ['/event-types', 'event-types'],
+      ['/simulator', 'simulator'],
+      ['/setup', 'setup']
+    ] as const;
+
+    for (const [path, name] of targets) {
+      await router.push(path);
+      expect(router.currentRoute.value.name).toBe(name);
+    }
 
     await router.push('/login');
     expect(router.currentRoute.value.name).toBe('dashboard');
   });
 
   it('honours a safe redirect after login, but not an external one', async () => {
-    localStorage.setItem(
-      SESSION_STORAGE_KEY,
-      JSON.stringify({ token: 'saved-token', email: 'operator@acme.test' })
-    );
+    seedSession(adminUser);
     setActivePinia(createPinia());
     const router = createAppRouter(createMemoryHistory());
 
@@ -46,6 +53,15 @@ describe('router auth guard', () => {
     expect(router.currentRoute.value.fullPath).toBe('/dashboard?tab=recent');
 
     await router.push('/login?redirect=https://evil.test/phish');
+    expect(router.currentRoute.value.name).toBe('dashboard');
+  });
+
+  it('keeps conversion detail URLs numeric', async () => {
+    seedSession(adminUser);
+    setActivePinia(createPinia());
+    const router = createAppRouter(createMemoryHistory());
+
+    await router.push('/conversions/not-a-number');
     expect(router.currentRoute.value.name).toBe('dashboard');
   });
 });

@@ -4,6 +4,9 @@ import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 
+import com.relay.catalog.CreditPolicy;
+import com.relay.catalog.PayoutType;
+
 /** The structured explanation saved in attribution.reason_json. */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record AttributionReason(

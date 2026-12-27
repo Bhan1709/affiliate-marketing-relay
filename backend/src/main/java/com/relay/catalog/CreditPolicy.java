@@ -1,4 +1,4 @@
-package com.relay.attribution;
+package com.relay.catalog;
 
 public enum CreditPolicy {
     LAST_CLICK,

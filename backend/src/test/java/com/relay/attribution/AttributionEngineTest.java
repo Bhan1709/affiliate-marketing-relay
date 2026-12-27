@@ -14,6 +14,9 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import com.relay.catalog.CreditPolicy;
+import com.relay.catalog.PayoutType;
+
 class AttributionEngineTest {
 
     private static final Instant SALE = Instant.parse("2026-01-01T12:00:00Z");
