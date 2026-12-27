@@ -6,13 +6,52 @@ import {
   type RouterHistory
 } from 'vue-router';
 import { useAuthStore } from '../stores/auth';
+import ConversionDetailView from '../views/ConversionDetailView.vue';
+import ConversionsView from '../views/ConversionsView.vue';
 import DashboardView from '../views/DashboardView.vue';
+import EventTypesView from '../views/EventTypesView.vue';
+import LinksView from '../views/LinksView.vue';
+import LiveView from '../views/LiveView.vue';
 import LoginView from '../views/LoginView.vue';
+import SetupView from '../views/SetupView.vue';
+import SimulatorView from '../views/SimulatorView.vue';
 
 export const routes: RouteRecordRaw[] = [
   { path: '/', redirect: '/dashboard' },
-  { path: '/login', name: 'login', component: LoginView },
-  { path: '/dashboard', name: 'dashboard', component: DashboardView, meta: { requiresAuth: true } },
+  { path: '/login', name: 'login', component: LoginView, meta: { title: 'Sign in' } },
+  {
+    path: '/dashboard',
+    name: 'dashboard',
+    component: DashboardView,
+    meta: { requiresAuth: true, title: 'Dashboard' }
+  },
+  {
+    path: '/conversions',
+    name: 'conversions',
+    component: ConversionsView,
+    meta: { requiresAuth: true, title: 'Conversions' }
+  },
+  {
+    path: '/conversions/:id(\\d+)',
+    name: 'conversion-detail',
+    component: ConversionDetailView,
+    meta: { requiresAuth: true, title: 'Conversion' }
+  },
+  { path: '/live', name: 'live', component: LiveView, meta: { requiresAuth: true, title: 'Live inspector' } },
+  { path: '/links', name: 'links', component: LinksView, meta: { requiresAuth: true, title: 'Tracking links' } },
+  {
+    path: '/event-types',
+    name: 'event-types',
+    component: EventTypesView,
+    meta: { requiresAuth: true, title: 'Event types' }
+  },
+  {
+    path: '/simulator',
+    name: 'simulator',
+    component: SimulatorView,
+    meta: { requiresAuth: true, title: 'Attribution simulator' }
+  },
+  { path: '/setup', name: 'setup', component: SetupView, meta: { requiresAuth: true, title: 'Setup' } },
   { path: '/:pathMatch(.*)*', redirect: '/dashboard' }
 ];
 
@@ -37,6 +76,12 @@ export function installAuthGuard(router: Router): void {
     }
 
     return true;
+  });
+
+  router.afterEach((to) => {
+    if (typeof document === 'undefined') return;
+    const title = typeof to.meta.title === 'string' ? to.meta.title : null;
+    document.title = title ? `${title} · Relay Console` : 'Relay Console';
   });
 }
 

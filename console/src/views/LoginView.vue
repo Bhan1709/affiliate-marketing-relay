@@ -2,7 +2,6 @@
 import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ApiError } from '../api/http';
-import { usesMockAuth } from '../api/auth';
 import { safeRedirect } from '../router';
 import { useAuthStore } from '../stores/auth';
 
@@ -14,7 +13,7 @@ const email = ref('');
 const password = ref('');
 const submitting = ref(false);
 const errorMessage = ref('');
-const mockAuth = usesMockAuth();
+const showDemoHint = import.meta.env.DEV;
 
 async function submit() {
   errorMessage.value = '';
@@ -39,9 +38,9 @@ async function submit() {
       <h1>Sign in</h1>
       <p class="hint">Use your operator account to manage programs, links and conversions.</p>
 
-      <p v-if="mockAuth" class="notice" role="note">
-        Milestone 2 preview: login is mocked in development. Any email and a password of
-        8 or more characters works until the backend auth endpoint exists.
+      <p v-if="showDemoHint" class="notice" role="note">
+        Demo accounts: <code>admin@relay.test</code> (can edit) or
+        <code>viewer@relay.test</code> (read-only). Password: <code>relay-demo-123</code>.
       </p>
 
       <p v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
