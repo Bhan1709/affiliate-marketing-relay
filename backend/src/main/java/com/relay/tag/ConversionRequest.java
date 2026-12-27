@@ -25,6 +25,7 @@ public record ConversionRequest (
         String currency,
         @Pattern(regexp = "[0-9A-Z]{26}\\.[A-Za-z0-9_-]{6}", message = "must look like a relay click ID")
         String clickId,
+        @Size(max = 128) String visitorId,
         Instant occurredAt,
         @Size(max = 100) List<@Valid Item> items) {
 

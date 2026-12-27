@@ -16,6 +16,8 @@ public abstract class MySqlTest {
         registry.add("spring.datasource.url", MYSQL::getJdbcUrl);
         registry.add("spring.datasource.username", MYSQL::getUsername);
         registry.add("spring.datasource.password", MYSQL::getPassword);
+        // Test classes call the worker directly so no background tick races their asserts.
+        registry.add("relay.attribution.worker.enabled", () -> "false");
     }
 
     // Defined separately to prevent the leaked closeable warning from the @Container field.
