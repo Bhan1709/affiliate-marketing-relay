@@ -12,14 +12,17 @@ import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
+import com.relay.catalog.CreditPolicy;
+import com.relay.catalog.PayoutType;
+
 @Repository
 public class AttributionRepository {
 
     private static final String LOCK_CONVERSION = """
-            SELECT c.id, c.program_id, c.event_type_id, c.amount, c.currency,
+            SELECT c.id, c.order_ref, c.program_id, c.event_type_id, c.amount, c.currency,
                    c.click_id, c.visitor_key, c.status, c.occurred_at,
                    p.default_credit_policy, p.referral_window_days,
-                   e.payout_type, e.default_payout
+                   e.name AS event_type_name, e.payout_type, e.default_payout
             FROM conversion c
             JOIN program p ON p.id = c.program_id
             JOIN event_type e ON e.id = c.event_type_id
@@ -96,7 +99,7 @@ public class AttributionRepository {
             """;
 
     private static final String LOCK_CONVERSION_STATUS = """
-            SELECT id, program_id, status
+            SELECT id, program_id, order_ref, status
             FROM conversion
             WHERE id = :id
             FOR UPDATE
@@ -144,6 +147,7 @@ public class AttributionRepository {
                     LocalDateTime saleAt = rs.getObject("occurred_at", LocalDateTime.class);
                     return new ConversionContext(
                             rs.getLong("id"),
+                            rs.getString("order_ref"),
                             rs.getLong("program_id"),
                             rs.getLong("event_type_id"),
                             rs.getBigDecimal("amount"),
@@ -155,7 +159,8 @@ public class AttributionRepository {
                             CreditPolicy.valueOf(rs.getString("default_credit_policy")),
                             rs.getInt("referral_window_days"),
                             PayoutType.valueOf(rs.getString("payout_type")),
-                            rs.getBigDecimal("default_payout"));
+                            rs.getBigDecimal("default_payout"),
+                            rs.getString("event_type_name"));
                 })
                 .optional();
     }
@@ -256,6 +261,7 @@ public class AttributionRepository {
                 .query((rs, rowNum) -> new LockedConversion(
                         rs.getLong("id"),
                         rs.getLong("program_id"),
+                        rs.getString("order_ref"),
                         rs.getString("status")))
                 .optional();
     }
@@ -304,6 +310,7 @@ public class AttributionRepository {
 
     public record ConversionContext(
             long id,
+            String orderRef,
             long programId,
             long eventTypeId,
             BigDecimal amount,
@@ -315,10 +322,11 @@ public class AttributionRepository {
             CreditPolicy policy,
             int windowDays,
             PayoutType payoutType,
-            BigDecimal payoutValue) {
+            BigDecimal payoutValue,
+            String eventTypeName) {
     }
 
-    public record LockedConversion(long id, long programId, String status) {
+    public record LockedConversion(long id, long programId, String orderRef, String status) {
     }
 
     public record AttributionMoney(

@@ -3,9 +3,14 @@ package com.relay.attribution;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Component;
+
+import com.relay.reporting.LiveEvent;
+import com.relay.reporting.LiveEvents;
 
 import tools.jackson.databind.ObjectMapper;
 
@@ -19,12 +24,15 @@ public class ConversionAttributionHandler implements OutboxEventHandler {
     private final AttributionEngine engine = new AttributionEngine();
     private final ObjectMapper json;
     private final Clock clock;
+    private final LiveEvents liveEvents;
 
     public ConversionAttributionHandler(AttributionRepository repository,
-                                        ObjectMapper json, Clock clock) {
+                                        ObjectMapper json, Clock clock,
+                                        LiveEvents liveEvents) {
         this.repository = repository;
         this.json = json;
         this.clock = clock;
+        this.liveEvents = liveEvents;
     }
 
     @Override
@@ -70,6 +78,13 @@ public class ConversionAttributionHandler implements OutboxEventHandler {
 
         if (!decision.attributed()) {
             repository.markRejected(conversion.id(), decision.rejectionReason());
+            Map<String, Object> data = new LinkedHashMap<>();
+            data.put("conversionId", conversion.id());
+            data.put("orderRef", conversion.orderRef());
+            data.put("eventType", conversion.eventTypeName());
+            data.put("rejectionReason", decision.rejectionReason());
+            liveEvents.publishAfterCommit(new LiveEvent(
+                    "CONVERSION_REJECTED", clock.instant(), conversion.programId(), data));
             return;
         }
 
@@ -92,5 +107,15 @@ public class ConversionAttributionHandler implements OutboxEventHandler {
                 attributionId,
                 decision.commissionAmount(),
                 nowUtc);
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("conversionId", conversion.id());
+        data.put("orderRef", conversion.orderRef());
+        data.put("eventType", conversion.eventTypeName());
+        data.put("partnerId", decision.winner().partnerId());
+        data.put("commissionAmount", decision.commissionAmount());
+        data.put("currency", conversion.currency());
+        data.put("policy", decision.policy().name());
+        liveEvents.publishAfterCommit(new LiveEvent(
+                "CONVERSION_ATTRIBUTED", clock.instant(), conversion.programId(), data));
     }
 }

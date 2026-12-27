@@ -9,6 +9,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.relay.catalog.CreditPolicy;
+import com.relay.catalog.PayoutType;
+
 /**
  * The attribution rules, in plain Java.
  *

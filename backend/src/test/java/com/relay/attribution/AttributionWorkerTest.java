@@ -28,6 +28,9 @@ import com.relay.MySqlTest;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+import com.relay.catalog.CreditPolicy;
+import com.relay.catalog.PayoutType;
+
 @SpringBootTest
 class AttributionWorkerTest extends MySqlTest {
 

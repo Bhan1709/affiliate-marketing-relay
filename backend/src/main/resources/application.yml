@@ -37,3 +37,9 @@ relay:
     worker:
       enabled: true
       interval-ms: 500
+  identity:
+    session-ttl: PT8H
+    stream-ttl: PT60S
+  console:
+    # Origin printed in link URLs and tag snippets for local development.
+    public-base-url: ${RELAY_PUBLIC_BASE_URL:http://localhost:8080}

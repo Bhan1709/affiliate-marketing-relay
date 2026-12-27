@@ -1,6 +1,7 @@
 package com.relay.tag;
 
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.web.cors.CorsConfiguration;
@@ -11,11 +12,18 @@ import jakarta.servlet.http.HttpServletRequest;
 /**
  * Builds a CORS policy per request. Only the exact allowed origin is reflected, never "*".
  * Not a Spring bean on purpose: Spring Boot auto-registers a global filter for any
- * CorsConfigurationSource bean, and we only want this on the public API.
+ * CorsConfigurationSource bean, and we only want this on the public tag API.
+ *
+ * Console endpoints are deliberately left alone: the console is same-origin (or
+ * behind the Vite dev proxy), so its requests must not be judged against the list of
+ * shop origins.
  */
 public class TagCorsConfigurationSource implements CorsConfigurationSource {
 
-    private static final String PUBLIC_API_PREFIX = "/api/v1/";
+    private static final Set<String> TAG_API_PATHS = Set.of(
+            "/api/v1/pageload",
+            "/api/v1/conversions",
+            "/api/v1/conversions/reverse");
 
     private final ShopOriginPolicy policy;
     private final long maxAgeSeconds;
@@ -28,7 +36,7 @@ public class TagCorsConfigurationSource implements CorsConfigurationSource {
      @Override
     public CorsConfiguration getCorsConfiguration(HttpServletRequest request) {
         String origin = request.getHeader(HttpHeaders.ORIGIN);
-        if (origin == null || !request.getRequestURI().startsWith(PUBLIC_API_PREFIX)) {
+        if (origin == null || !TAG_API_PATHS.contains(request.getRequestURI())) {
             return null;
         }
         if (!policy.isAllowed(origin)) {
