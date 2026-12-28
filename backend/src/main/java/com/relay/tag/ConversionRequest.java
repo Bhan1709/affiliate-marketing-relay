@@ -27,7 +27,9 @@ public record ConversionRequest (
         String clickId,
         @Size(max = 128) String visitorId,
         Instant occurredAt,
-        @Size(max = 100) List<@Valid Item> items) {
+        @Size(max = 100) List<@Valid Item> items,
+        @Pattern(regexp = "TAG|SERVER", message = "must be TAG or SERVER")
+        String source) {
 
     public record Item(
             @NotBlank @Size(max = 120) String sku,

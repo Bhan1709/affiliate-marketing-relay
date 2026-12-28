@@ -212,7 +212,11 @@ describe('relay tag single-page navigation', () => {
 });
 
 describe('relay tag conversions', () => {
-  it('sends trackConversion with sendBeacon as a JSON Blob', async () => {
+  // Conversions go out as keepalive fetches first: a beacon carrying an
+  // application/json body needs a CORS preflight that beacons cannot perform,
+  // so browsers can silently drop it. The beacon is only a last resort for
+  // browsers without fetch.
+  it('sends trackConversion with a keepalive fetch', async () => {
     const env = bootRelay({ currency: 'EUR' });
     env.relay('setConsent', { analytics: true });
     env.relay('trackConversion', {
@@ -226,12 +230,18 @@ describe('relay tag conversions', () => {
       occurredAt: '2026-01-01T12:00:00.000Z'
     });
 
-    expect(env.beaconCalls).toHaveLength(1);
-    const beacon = env.beaconCalls[0];
-    expect(beacon.url).toBe(`${API}/api/v1/conversions`);
-    expect(beacon.body).toBeInstanceOf(env.window.Blob);
-    expect(beacon.body.type).toBe('application/json');
-    expect(await beacon.body.text()).toBe(JSON.stringify({
+    expect(env.beaconCalls).toEqual([]);
+    const conversionFetches = env.fetchCalls.filter((c) => c.url.includes('/conversions'));
+    expect(conversionFetches).toHaveLength(1);
+    const sent = conversionFetches[0];
+    expect(sent.url).toBe(`${API}/api/v1/conversions`);
+    expect(sent.init).toMatchObject({
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
+      credentials: 'omit'
+    });
+    expect(JSON.parse(sent.init.body)).toEqual({
       program: 'acme',
       eventType: 'Online Sale',
       orderRef: 'ORD-1001',
@@ -244,14 +254,15 @@ describe('relay tag conversions', () => {
         { sku: 'JACKET-ALPINE', quantity: 1, price: 180.5 },
         { sku: 'PATCH', quantity: 1, price: 5 }
       ]
-    }));
-
-    const conversionFetches = env.fetchCalls.filter((c) => c.url.includes('/conversions'));
-    expect(conversionFetches).toEqual([]);
+    });
   });
 
-  it('falls back to fetch keepalive when sendBeacon refuses the request', async () => {
-    const env = bootRelay({ beaconAccepts: false });
+  it('falls back to sendBeacon when fetch is unavailable', async () => {
+    const env = bootRelay({
+      beforeTag: (window) => {
+        delete window.fetch;
+      }
+    });
     env.relay('setConsent', { analytics: true });
     env.relay('trackConversion', {
       eventType: 'Lead',
@@ -260,17 +271,13 @@ describe('relay tag conversions', () => {
       currency: 'gbp'
     });
 
+    expect(env.fetchCalls).toEqual([]);
     expect(env.beaconCalls).toHaveLength(1);
-    expect(env.fetchCalls).toHaveLength(2);
-    const fallback = env.fetchCalls[1];
-    expect(fallback.url).toBe(`${API}/api/v1/conversions`);
-    expect(fallback.init).toMatchObject({
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      keepalive: true,
-      credentials: 'omit'
-    });
-    expect(JSON.parse(fallback.init.body)).toMatchObject({
+    const beacon = env.beaconCalls[0];
+    expect(beacon.url).toBe(`${API}/api/v1/conversions`);
+    expect(beacon.body).toBeInstanceOf(env.window.Blob);
+    expect(beacon.body.type).toBe('application/json');
+    expect(JSON.parse(await beacon.body.text())).toMatchObject({
       program: 'acme',
       eventType: 'Lead',
       orderRef: 'LEAD-7',
