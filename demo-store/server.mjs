@@ -5,6 +5,10 @@ import { fileURLToPath } from 'node:url';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.PORT || 4173);
+// Where the Relay backend lives for this shop. Unset keeps local development
+// on http://localhost:8080; the deployed demo sets it empty so the shop's
+// pages use same-origin relative URLs that Caddy proxies to the backend.
+const relayOrigin = process.env.RELAY_ORIGIN ?? 'http://localhost:8080';
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -44,8 +48,13 @@ createServer(async (request, response) => {
 }).listen(port, () => console.log(`Demo shop: http://localhost:${port}`));
 
 async function send(response, filePath, headOnly) {
-  const body = await readFile(filePath);
+  let body = await readFile(filePath);
   const type = TYPES[extname(filePath)] || 'application/octet-stream';
+  // The pages and scripts carry a __RELAY_ORIGIN__ placeholder so the same
+  // files work against a local backend or a relative path behind a proxy.
+  if (!headOnly && (extname(filePath) === '.html' || extname(filePath) === '.js')) {
+    body = Buffer.from(body.toString('utf8').replaceAll('__RELAY_ORIGIN__', relayOrigin));
+  }
   response.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-store' });
   response.end(headOnly ? undefined : body);
 }

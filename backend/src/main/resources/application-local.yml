@@ -5,6 +5,11 @@ spring:
     # The seed is numbered V900 and was applied before V3 existed. Locally it is
     # safe to apply new migrations below it; production has no V900 and stays ordered.
     out-of-order: true
+    placeholders:
+      # Where the demo shop lives in this environment. V904 points the demo
+      # links here: the local shop while developing, the public shop URL in
+      # the deployed demo (RELAY_SHOP_ORIGIN).
+      shopOrigin: ${RELAY_SHOP_ORIGIN:http://localhost:4173}
 
 logging:
   level:

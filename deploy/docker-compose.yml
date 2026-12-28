@@ -1,0 +1,74 @@
+name: relay
+
+# The deployed demo: the same four pieces a real Relay install would run.
+# Secrets live in deploy/.env (never committed); copy .env.example and edit.
+#
+#   docker compose -f deploy/docker-compose.yml --env-file deploy/.env build
+#   docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set in deploy/.env}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-relay}
+      MYSQL_USER: ${MYSQL_USER:-relay}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set in deploy/.env}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u${MYSQL_USER:-relay}", "-p${MYSQL_PASSWORD}"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    # Deliberately no ports: MySQL is reachable only on the compose network.
+
+  backend:
+    build:
+      context: ..
+      dockerfile: deploy/backend.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      # The demo intentionally runs the dev seeds (program acme, demo links,
+      # demo operators); see docs/03-environment.md for what that means.
+      SPRING_PROFILES_ACTIVE: local
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/relay?useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=UTC
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-relay}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
+      RELAY_CLICK_SECRET: ${RELAY_CLICK_SECRET:?set in deploy/.env}
+      RELAY_PUBLIC_BASE_URL: https://${RELAY_DOMAIN}
+      RELAY_SHOP_ORIGIN: https://${SHOP_DOMAIN}
+      # The local profile logs every SQL statement at DEBUG; keep the logs sane.
+      LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_JDBC_CORE: INFO
+
+  caddy:
+    build:
+      context: ..
+      dockerfile: deploy/caddy.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      RELAY_DOMAIN: ${RELAY_DOMAIN:?set in deploy/.env}
+      SHOP_DOMAIN: ${SHOP_DOMAIN:?set in deploy/.env}
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+
+  shop:
+    build:
+      context: ..
+      dockerfile: deploy/demo-shop.Dockerfile
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
+  caddy-data:
+  caddy-config:

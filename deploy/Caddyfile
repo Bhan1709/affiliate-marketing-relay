@@ -1,0 +1,51 @@
+# Two public names, one Caddy:
+#   https://$RELAY_DOMAIN  — the console (static build) plus the API
+#   https://$SHOP_DOMAIN   — the demo shop, whose /api/v1 and /tag.js paths
+#                            proxy to the backend so the tag can post
+#                            same-origin, exactly like a shop with its own
+#                            reverse proxy would.
+# Certificates come from Let's Encrypt automatically; nothing else to set up.
+
+{$RELAY_DOMAIN} {
+	encode zstd gzip
+
+	handle /api/v1/* {
+		reverse_proxy backend:8080 {
+			# The live feed is server-sent events; never buffer it.
+			flush_interval -1
+		}
+	}
+
+	handle /c/* {
+		reverse_proxy backend:8080
+	}
+
+	handle /tag.js {
+		reverse_proxy backend:8080
+	}
+
+	handle {
+		root * /srv/console
+		# The console is a single-page app: serve index.html for its routes.
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+{$SHOP_DOMAIN} {
+	encode zstd gzip
+
+	handle /api/v1/* {
+		reverse_proxy backend:8080 {
+			flush_interval -1
+		}
+	}
+
+	handle /tag.js {
+		reverse_proxy backend:8080
+	}
+
+	handle {
+		reverse_proxy shop:4173
+	}
+}

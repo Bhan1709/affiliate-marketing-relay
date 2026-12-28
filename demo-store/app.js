@@ -54,7 +54,7 @@
   async function reportSaleFromServer(sale) {
     let message;
     try {
-      const response = await fetch('http://localhost:8080/api/v1/conversions', {
+      const response = await fetch('__RELAY_ORIGIN__/api/v1/conversions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -77,7 +77,7 @@
         message = 'Server report failed with HTTP ' + response.status + '.';
       }
     } catch (ignored) {
-      message = 'Could not reach Relay on port 8080.';
+      message = 'Could not reach the Relay server.';
     }
     if (order === sale) {
       order.serverReportMessage = message;
@@ -91,7 +91,7 @@
     order.refundMessage = 'Sending the refund…';
     render();
     try {
-      const response = await fetch('http://localhost:8080/api/v1/conversions/reverse', {
+      const response = await fetch('__RELAY_ORIGIN__/api/v1/conversions/reverse', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -109,7 +109,7 @@
       }
     } catch (ignored) {
       order.refunding = false;
-      order.refundMessage = 'Could not reach Relay on port 8080.';
+      order.refundMessage = 'Could not reach the Relay server.';
     }
     render();
   }

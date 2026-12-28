@@ -13,7 +13,10 @@ const email = ref('');
 const password = ref('');
 const submitting = ref(false);
 const errorMessage = ref('');
-const showDemoHint = import.meta.env.DEV;
+// The hint always shows in dev, and in a deployed demo (VITE_SHOW_DEMO_HINT)
+// because the seeded accounts are the point of the demo. A real deployment
+// would set neither.
+const showDemoHint = import.meta.env.DEV || import.meta.env.VITE_SHOW_DEMO_HINT === 'true';
 
 async function submit() {
   errorMessage.value = '';

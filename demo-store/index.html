@@ -14,7 +14,7 @@
       e.setAttribute('data-program', 'acme');
       e.setAttribute('data-event-type', 'Online Sale');
       d.head.appendChild(e);
-    })(window, document, 'script', 'http://localhost:8080/tag.js');
+    })(window, document, 'script', '__RELAY_ORIGIN__/tag.js');
     try {
       if (localStorage.getItem('acme_demo_consent') === 'analytics') {
         window.relay('setConsent', { analytics: true });
