@@ -17,6 +17,9 @@ playwright-report/
 blob-report/
 playwright/.cache/
 
+# k6 load test output (uploaded as a CI artifact instead)
+load-summary.json
+
 # IDE
 .idea/
 *.iml

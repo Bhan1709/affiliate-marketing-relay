@@ -184,3 +184,89 @@ jobs:
             e2e/playwright-report/
             e2e/test-results/
           retention-days: 7
+
+  # A k6 smoke test against the running backend: the /c/{token} redirect (the
+  # write path — one click row per request) and /tag.js (the read path).
+  # The thresholds are gates for shared CI hardware, not performance claims;
+  # the real numbers are recorded in docs/03-environment.md. The database is
+  # a throwaway service container, so the thousands of click rows the test
+  # writes simply disappear with the job.
+  load:
+    name: Load (k6 smoke)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: rootpw
+          MYSQL_DATABASE: relay
+          MYSQL_USER: relay
+          MYSQL_PASSWORD: relaypw
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -urelay -prelaypw"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Set up Node 26
+        uses: actions/setup-node@v5
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
+      # The backend boots through Maven, which bundles the tag first.
+      - name: Install tag build dependencies
+        working-directory: tag
+        run: npm ci
+
+      - name: Set up k6
+        uses: grafana/setup-k6-action@v1
+
+      # The same launcher the browser E2E job uses: waits for MySQL, then
+      # starts Spring Boot in the background.
+      - name: Start the backend
+        run: node e2e/scripts/backend.mjs > backend.log 2>&1 &
+
+      - name: Wait for the backend to become healthy
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8080/actuator/health > /dev/null 2>&1; then
+              echo "backend healthy"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "backend never became healthy; last log lines:"
+          tail -60 backend.log
+          exit 1
+
+      - name: Run the k6 smoke test
+        env:
+          TARGET: http://localhost:8080
+          RAMP: 15s
+          HOLD: 30s
+          MAX_VUS: 20
+          SUMMARY: load-summary.json
+        run: k6 run load/redirect.js
+
+      - name: Upload the load test summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: load-summary
+          path: load-summary.json
+          retention-days: 7
