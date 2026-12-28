@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Starts the Spring Boot backend for the Playwright suite.
+ * Starts the Spring Boot backend for the browser E2E suite and the k6 load
+ * job.
  *
  * Playwright's webServer command must be a single shell command, but the
  * Maven wrapper is `./mvnw` on Linux and `mvnw.cmd` on Windows. This script
