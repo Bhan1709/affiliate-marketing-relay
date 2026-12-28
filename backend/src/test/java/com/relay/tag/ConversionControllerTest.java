@@ -82,6 +82,29 @@ public class ConversionControllerTest extends MySqlTest {
     }
 
     @Test
+    void aServerSideReportCanDeclareItsSource() throws Exception {
+        String serverSale = """
+                {"program": "acme", "eventType": "Online Sale", "orderRef": "ORD-992",
+                 "amount": 10.00, "currency": "USD", "source": "SERVER"}
+                """;
+
+        report(serverSale).andExpect(status().isAccepted());
+
+        assertThat(jdbc.sql("SELECT source FROM conversion").query(String.class).single())
+                .isEqualTo("SERVER");
+    }
+
+    @Test
+    void rejectsAnUnknownSource() throws Exception {
+        String bogusSource = """
+                {"program": "acme", "eventType": "Online Sale", "orderRef": "ORD-993",
+                 "amount": 10.00, "currency": "USD", "source": "CARRIER-PIGEON"}
+                """;
+
+        report(bogusSource).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void aSecondReportOfTheSameOrderReturnsTheFirstConversion() throws Exception {
         report(SALE).andExpect(status().isAccepted());
         long id = jdbc.sql("SELECT id FROM conversion").query(Long.class).single();

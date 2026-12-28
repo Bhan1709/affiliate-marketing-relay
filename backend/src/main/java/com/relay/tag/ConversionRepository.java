@@ -17,7 +17,7 @@ public class ConversionRepository {
                visitor_key, source, occurred_at)
             VALUES
               (:programId, :eventTypeId, :orderRef, :amount, :currency, :clickId,
-               :visitorKey, 'TAG', :occurredAt)
+               :visitorKey, :source, :occurredAt)
             """;
 
     private static final String INSERT_ITEM = """
@@ -46,7 +46,7 @@ public class ConversionRepository {
 
     public long insertConversion(long programId, long eventTypeId, String orderRef,
                                  BigDecimal amount, String currency, String clickId,
-                                 String visitorKey, LocalDateTime occurredAtUtc) {
+                                 String visitorKey, String source, LocalDateTime occurredAtUtc) {
         KeyHolder key = new GeneratedKeyHolder();
         jdbc.sql(INSERT_CONVERSION)
                 .param("programId", programId)
@@ -56,6 +56,7 @@ public class ConversionRepository {
                 .param("currency", currency)
                 .param("clickId", clickId)
                 .param("visitorKey", visitorKey)
+                .param("source", source)
                 .param("occurredAt", occurredAtUtc)
                 .update(key);
         return key.getKey().longValue();

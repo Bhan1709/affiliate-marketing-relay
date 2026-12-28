@@ -147,12 +147,27 @@
   function sendConversion(body) {
     const url = config.api + '/api/v1/conversions';
     const json = JSON.stringify(body);
+    // A keepalive fetch behaves like a beacon (it survives the page going
+    // away) but speaks CORS properly. A beacon carrying an application/json
+    // body needs a CORS preflight, which beacons cannot perform, so browsers
+    // can silently drop it. Fetch first; the beacon is a last resort.
+    if (typeof window.fetch === 'function') {
+      try {
+        window.fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: json,
+          keepalive: true,
+          credentials: 'omit'
+        }).catch(function () {});
+        return;
+      } catch (ignored) {}
+    }
     if (navigator.sendBeacon) {
       try {
         if (navigator.sendBeacon(url, new Blob([json], { type: 'application/json' }))) return;
       } catch (ignored) {}
     }
-    postJson('/api/v1/conversions', body);
   }
 
   function trackConversion(options) {

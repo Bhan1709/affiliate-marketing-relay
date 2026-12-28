@@ -30,15 +30,59 @@
   function reportSale() {
     if (!order) return;
     order.reports += 1;
-    if (window.relay) {
+    if (window.relay && window.relay.loaded) {
+      order.reportedBy = 'tag';
       window.relay('trackConversion', {
         orderId: order.id,
         amount: order.amount,
         currency: 'USD',
         items: order.items
       });
+    } else {
+      order.reportedBy = 'server';
+      void reportSaleFromServer(order);
     }
     render();
+  }
+
+  /**
+   * Fallback: report the sale with plain HTTP the way a shop's backend would
+   * when the browser tag never loaded. No click ID is attached, so Relay has
+   * no way to credit a partner and must reject the sale — the tracking loss
+   * this project is built to measure.
+   */
+  async function reportSaleFromServer(sale) {
+    let message;
+    try {
+      const response = await fetch('http://localhost:8080/api/v1/conversions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          program: 'acme',
+          eventType: 'Online Sale',
+          orderRef: sale.id,
+          amount: sale.amount,
+          currency: 'USD',
+          items: sale.items,
+          source: 'SERVER'
+        })
+      });
+      if (sale.reports === 1) {
+        message = 'The tag never loaded, so the shop reported this sale from its own server. No click ID is attached — Relay will reject it and the click shows up as tracking loss.';
+      } else {
+        message = 'Same sale sent again (' + sale.reports
+          + ' reports). Relay keeps the first conversion and returns the original.';
+      }
+      if (response.status !== 202 && response.status !== 200) {
+        message = 'Server report failed with HTTP ' + response.status + '.';
+      }
+    } catch (ignored) {
+      message = 'Could not reach Relay on port 8080.';
+    }
+    if (order === sale) {
+      order.serverReportMessage = message;
+      render();
+    }
   }
 
   async function refundSale() {
@@ -126,8 +170,11 @@
       </section>`;
     document.getElementById('order-id').textContent = order.id;
     const status = document.getElementById('replay-status');
-    if (order.reports === 1) {
-      status.textContent = 'The tag sent this sale with navigator.sendBeacon. Check DevTools for the reply: 202 Accepted.';
+    if (order.reportedBy === 'server') {
+      status.textContent = order.serverReportMessage
+        || 'The shop is reporting this sale from its own server…';
+    } else if (order.reports === 1) {
+      status.textContent = 'The tag sent this sale with a keepalive fetch. Relay should reply 202 Accepted.';
     } else {
       status.textContent = 'Same sale sent again (' + order.reports
         + ' reports). Relay should reply 200 OK and keep the first conversion.';

@@ -55,12 +55,15 @@ public class ConversionIngestion {
         String visitorKey = request.visitorId() == null || request.visitorId().isBlank()
                 ? null
                 : visitorKeys.from(request.visitorId(), null, null);
+        // The browser tag is the default reporter; a shop's backend can declare
+        // itself as the source of a server-to-server report.
+        String source = "SERVER".equals(request.source()) ? "SERVER" : "TAG";
 
         try {
             Long id = transactions.execute(status -> {
                 long conversionId = conversions.insertConversion(
                         programId, eventTypeId, request.orderRef(), request.amount(),
-                        request.currency(), request.clickId(), visitorKey, occurredAtUtc);
+                        request.currency(), request.clickId(), visitorKey, source, occurredAtUtc);
                 for (ConversionRequest.Item item : items) {
                     conversions.insertItem(conversionId, item);
                 }
