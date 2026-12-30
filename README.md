@@ -36,15 +36,15 @@ failure mode nobody else measures.
 
 ```mermaid
 flowchart LR
-  P[Partner link] -->|/c/&#123;clickId&#125;| B[Spring Boot backend]
-  B -->|302 + relaycid| S[Shop]
-  S -->|tag.js, consent-gated| T[Relay tag]
-  T -->|conversion, keepalive| B
-  S -.->|tag blocked: server report, no click ID| B
-  B --> C[(MySQL 8.4<br/>constraints + outbox)]
-  B -->|outbox worker| A[Attribution engine<br/>LAST / FIRST / LAST-TO-CART]
-  A --> L[(Append-only ledger)]
-  V[Vue console] -->|REST + SSE| B
+  P["Partner link"] -->|"/c/:clickId"| B["Spring Boot backend"]
+  B -->|"302 + relaycid"| S["Shop"]
+  S -->|"tag.js, consent-gated"| T["Relay tag"]
+  T -->|"conversion, keepalive"| B
+  S -.->|"tag blocked: server report, no click ID"| B
+  B --> C[("MySQL 8.4<br/>constraints + outbox")]
+  B -->|"outbox worker"| A["Attribution engine<br/>LAST / FIRST / LAST-TO-CART"]
+  A --> L[("Append-only ledger")]
+  V["Vue console"] -->|"REST + SSE"| B
 ```
 
 Policies (`LAST_CLICK`, `FIRST_CLICK`, `LAST_TO_CART`) resolve the winning
