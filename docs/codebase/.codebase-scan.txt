@@ -1,0 +1,238 @@
+
+=== DIRECTORY TREE (max depth 3, source files only) ===
+.dockerignore
+.gitattributes
+.github
+.github\workflows
+.github\workflows\ci.yml
+.gitignore
+backend
+backend\.mvn
+backend\.mvn\wrapper
+backend\.mvn\wrapper\maven-wrapper.properties
+backend\mvnw
+backend\mvnw.cmd
+backend\pom.xml
+backend\src
+backend\src\main
+backend\src\main\java
+backend\src\main\resources
+backend\src\test
+backend\src\test\java
+console
+console\index.html
+console\package-lock.json
+console\package.json
+console\src
+console\src\api
+console\src\api\auth.ts
+console\src\api\catalog.ts
+console\src\api\http.test.ts
+console\src\api\http.ts
+console\src\api\reporting.ts
+console\src\api\simulation.ts
+console\src\api\types.ts
+console\src\App.vue
+console\src\assets
+console\src\assets\main.css
+console\src\components
+console\src\components\WhyPanel.test.ts
+console\src\components\WhyPanel.vue
+console\src\composables
+console\src\composables\useLiveStream.test.ts
+console\src\composables\useLiveStream.ts
+console\src\env.d.ts
+console\src\main.ts
+console\src\router
+console\src\router\index.ts
+console\src\router\router.test.ts
+console\src\shims-vue.d.ts
+console\src\stores
+console\src\stores\auth.test.ts
+console\src\stores\auth.ts
+console\src\stores\program.test.ts
+console\src\stores\program.ts
+console\src\test
+console\src\test\helpers.ts
+console\src\types
+console\src\types\attribution.ts
+console\src\utils
+console\src\utils\attribution.ts
+console\src\utils\format.ts
+console\src\views
+console\src\views\ConversionDetailView.test.ts
+console\src\views\ConversionDetailView.vue
+console\src\views\ConversionsView.test.ts
+console\src\views\ConversionsView.vue
+console\src\views\DashboardView.test.ts
+console\src\views\DashboardView.vue
+console\src\views\EventTypesView.vue
+console\src\views\LinksView.test.ts
+console\src\views\LinksView.vue
+console\src\views\LiveView.vue
+console\src\views\LoginView.test.ts
+console\src\views\LoginView.vue
+console\src\views\SetupView.vue
+console\src\views\SimulatorView.test.ts
+console\src\views\SimulatorView.vue
+console\tsconfig.json
+console\vite.config.ts
+demo-store
+demo-store\app.js
+demo-store\index.html
+demo-store\server.mjs
+demo-store\styles.css
+deploy
+deploy\.env.example
+deploy\backend.Dockerfile
+deploy\caddy.Dockerfile
+deploy\Caddyfile
+deploy\demo-shop.Dockerfile
+deploy\docker-compose.yml
+deploy\README.md
+docs
+docs\codebase
+docs\codebase\.codebase-scan.txt
+e2e
+e2e\demo
+e2e\demo\autopilot.mjs
+e2e\demo-recordings
+e2e\demo-recordings\page@0bb97460781232ae38e16ae04728e7be.webm
+e2e\demo-recordings\page@1b18c429f4c3521e99b4586a787d44ed.webm
+e2e\demo-recordings\page@321964fc3ecf73ea9f327ee98ba51fe6.webm
+e2e\demo-recordings\page@58aefede6ec24ae98ef7176a7bff943c.webm
+e2e\demo-recordings\page@b006250d81287b519e522fcadbf7030b.webm
+e2e\demo-recordings\page@c1638c36cefa63e5faa758339345674c.webm
+e2e\demo-recordings\page@d355fe5f1abbad32381103c41da4dbe2.webm
+e2e\demo-recordings\page@de618ae4043059665913351788dc6ea3.webm
+e2e\demo-recordings\page@eedf5bf74e4c92d75533366cc029aafe.webm
+e2e\package-lock.json
+e2e\package.json
+e2e\playwright-report
+e2e\playwright-report\index.html
+e2e\playwright.config.ts
+e2e\scripts
+e2e\scripts\backend.mjs
+e2e\test-results
+e2e\test-results\.last-run.json
+e2e\tests
+e2e\tests\helpers.ts
+e2e\tests\journey.spec.ts
+e2e\tests\tag-blocked.spec.ts
+e2e\tsconfig.json
+infra
+infra\docker-compose.yaml
+load
+load\redirect.js
+mise.local.toml
+mise.toml
+opencode.json
+tag
+tag\build.mjs
+tag\package-lock.json
+tag\package.json
+tag\src
+tag\src\relay.js
+tag\test
+tag\test\build.test.js
+tag\test\relay-harness.js
+tag\test\relay.test.js
+tag\vitest.config.js
+
+=== STACK DETECTION (manifest files) ===
+No recognized manifest files found in project root.
+
+=== ENTRY POINTS ===
+No common entry points found. Check 'main' or 'scripts.start' in manifest files above.
+
+=== LINTING AND FORMATTING CONFIG ===
+No linting or formatting config files found in project root.
+
+=== ENVIRONMENT VARIABLE TEMPLATES ===
+No .env.example or .env.template found. Identify required environment variables by searching the code and config for environment variable reads.
+
+=== TODO / FIXME / HACK (production code only, test dirs excluded) ===
+None found.
+
+=== GIT RECENT COMMITS (last 20) ===
+e275802 feat(deploy): one-VM Docker Compose deployment with Caddy TLS
+dcbc99c Merge pull request #8 from Bhan1709/test/load-k6
+e49969c test: k6 smoke load against the redirect and the tag
+b649405 Merge pull request #7 from Bhan1709/test/browser-e2e
+45ebb29 test: add Playwright journeys for the full stack and for tracking loss
+8f6abfa fix: send conversions with keepalive fetch and record their source
+2029728 Merge pull request #6 from Bhan1709/chore/ci
+7bffa4a ci: run backend, tag, and console checks on GitHub Actions
+7237544 Merge pull request #5 from Bhan1709/feat/console
+03d552d feat(console): build operator screens on real auth, reports, and live events
+bd10122 feat(backend): add console identity, reports, catalog admin, live feed, and simulator
+f012a07 Merge pull request #4 from Bhan1709/feat/attribution-worker
+60a146f feat(console): add readable attribution why panel
+dd1b77f feat(demo): reverse sales from the demo shop
+2abf6e4 feat(tag): send visitor id with conversion reports
+1439ed9 feat(attribution): add rules, outbox worker, ledger, and reversals
+77d37ed Merge pull request #3 from Bhan1709/feat/tag-and-conversions
+ec5bd68 fix(console,tag): resolve editor TypeScript import errors
+e23bd50 feat(console): add Vue shell with login, token store, and router guard
+49a9646 test(tag): cover consent, identity, SPA routing, and conversions
+
+=== HIGH-CHURN FILES (last 90 days, top 20) ===
+   7 backend/pom.xml
+   5 backend/src/main/resources/application-local.yml
+   5 backend/src/main/resources/application.yml
+   5 backend/src/test/java/com/relay/catalog/JdbcTrackingLinkLookupTest.java
+   4 demo-store/app.js
+   4 backend/src/main/java/com/relay/tag/ConversionIngestion.java
+   3 console/src/views/LoginView.vue
+   3 .github/workflows/ci.yml
+   3 .gitignore
+   3 backend/src/main/java/com/relay/tag/ConversionRepository.java
+   3 backend/src/main/java/com/relay/tag/ConversionRequest.java
+   3 backend/src/test/java/com/relay/tag/ConversionControllerTest.java
+   3 tag/src/relay.js
+   3 tag/test/relay.test.js
+   3 console/src/assets/main.css
+   3 backend/src/main/java/com/relay/click/ClickController.java
+   3 tag/package-lock.json
+   3 tag/package.json
+   3 backend/src/test/java/com/relay/BackendApplicationTests.java
+   2 demo-store/index.html
+
+=== MONOREPO SIGNALS ===
+No monorepo signals detected.
+
+=== CODE METRICS ===
+Total files scanned: 218
+Total lines of code: 19120
+
+Files by language:
+  Java: 112
+  Other: 65
+  TypeScript: 34
+  JavaScript: 7
+
+Top 10 largest files:
+e2e\demo-recordings\page@d355fe5f1abbad32381103c41da4dbe2.webm: 7504.2KB
+e2e\demo-recordings\page@0bb97460781232ae38e16ae04728e7be.webm: 7411.4KB
+e2e\demo-recordings\page@321964fc3ecf73ea9f327ee98ba51fe6.webm: 7388.0KB
+e2e\demo-recordings\page@1b18c429f4c3521e99b4586a787d44ed.webm: 5473.3KB
+e2e\demo-recordings\page@58aefede6ec24ae98ef7176a7bff943c.webm: 5422.4KB
+e2e\demo-recordings\page@eedf5bf74e4c92d75533366cc029aafe.webm: 5351.0KB
+e2e\demo-recordings\page@c1638c36cefa63e5faa758339345674c.webm: 2773.5KB
+e2e\demo-recordings\page@b006250d81287b519e522fcadbf7030b.webm: 2768.1KB
+e2e\demo-recordings\page@de618ae4043059665913351788dc6ea3.webm: 2767.5KB
+e2e\playwright-report\index.html: 518.2KB
+
+=== CI/CD PIPELINES ===
+CI/CD: GitHub Actions
+
+=== CONTAINERS & ORCHESTRATION ===
+No containerization configs detected.
+
+=== SECURITY & COMPLIANCE ===
+No security configs detected.
+
+=== PERFORMANCE & TESTING ===
+No performance testing configs detected.
+
+=== SCAN COMPLETE ===
